@@ -1,0 +1,11 @@
+# Updated requirements for Phase 3.
+# We added: SQLAlchemy + Postgres driver + Pydantic + Redis client.
+
+fastapi==0.111.0           # web framework
+uvicorn==0.30.1            # server that runs FastAPI
+sqlalchemy==2.0.30         # ORM -> talk to DB using Python classes
+psycopg2-binary==2.9.9     # PostgreSQL driver for SQLAlchemy
+pydantic==2.7.1            # validates request/response data
+pydantic-settings==2.2.1   # reads env vars into a settings object
+redis==5.0.4               # Redis client for publishing events
+email-validator==2.1.1     # required by Pydantic's EmailStr

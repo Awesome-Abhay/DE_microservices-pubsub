@@ -1,0 +1,11 @@
+# Python packages needed by Order Service.
+# Phase 4 adds: SQLAlchemy + Postgres driver + Redis client + Pydantic settings.
+
+fastapi==0.111.0           # web framework
+uvicorn==0.30.1            # server that runs FastAPI
+sqlalchemy==2.0.30         # ORM for our own DB
+psycopg2-binary==2.9.9     # PostgreSQL driver
+pydantic==2.7.1
+pydantic-settings==2.2.1   # reads env vars
+redis==5.0.4               # Redis client for SUBSCRIBE
+apscheduler==3.10.4        # runs background scheduled jobs (Phase 5)

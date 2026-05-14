@@ -1,0 +1,70 @@
+# docker-compose.yml
+# ----------------------------------------------------------------------
+# This file tells Docker to start MULTIPLE containers together.
+# Each "service" below becomes one container.
+# All 4 containers will live on the SAME virtual network so they can
+# find each other by name (e.g. "postgres", "redis").
+# ----------------------------------------------------------------------
+
+version: "3.9"
+
+services:
+
+  # ------------------------------------------------------------------
+  # 1) PostgreSQL  ->  our database
+  # ------------------------------------------------------------------
+  postgres:
+    image: postgres:15            # use the official Postgres image (version 15)
+    container_name: postgres_db   # friendly name for the container
+    restart: always               # restart automatically if it crashes
+    environment:
+      POSTGRES_USER: postgres     # default DB username
+      POSTGRES_PASSWORD: postgres # default DB password
+      POSTGRES_DB: microservices  # creates a database named "microservices"
+    ports:
+      - "5432:5432"               # expose DB to your laptop (host:container)
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # save data even if container restarts
+
+  # ------------------------------------------------------------------
+  # 2) Redis  ->  our pub/sub message broker
+  # ------------------------------------------------------------------
+  redis:
+    image: redis:7                # official Redis image
+    container_name: redis_broker
+    restart: always
+    ports:
+      - "6379:6379"               # expose Redis to your laptop
+
+  # ------------------------------------------------------------------
+  # 3) User Service  ->  FastAPI app that creates users
+  # ------------------------------------------------------------------
+  user_service:
+    build: ./user_service         # build image from ./user_service/Dockerfile
+    container_name: user_service
+    restart: always
+    ports:
+      - "8001:8000"               # access on http://localhost:8001
+    depends_on:
+      - postgres                  # wait for postgres to start first
+      - redis                     # wait for redis to start first
+
+  # ------------------------------------------------------------------
+  # 4) Order Service  ->  FastAPI app that listens for events
+  # ------------------------------------------------------------------
+  order_service:
+    build: ./order_service
+    container_name: order_service
+    restart: always
+    ports:
+      - "8002:8000"               # access on http://localhost:8002
+    depends_on:
+      - postgres
+      - redis
+
+# ----------------------------------------------------------------------
+# Named volumes -> persistent storage for the database
+# Without this, your data would disappear every time the container stops.
+# ----------------------------------------------------------------------
+volumes:
+  postgres_data:
